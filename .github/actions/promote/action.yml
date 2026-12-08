@@ -6,7 +6,7 @@ inputs:
     description: 'JSON array of {name, version} staged by the release action.'
     required: true
   github-token:
-    description: 'Token for `gh release create` (contents: write) and release comments on issues and PRs (issues: write, pull-requests: write).'
+    description: 'Token for GitHub API calls (contents: write, issues: write, pull-requests: write).'
     required: true
   release-mode:
     description: "'combined' for one release per version (fixed/linked packages), unset/'per-package' otherwise."
@@ -30,13 +30,13 @@ runs:
       env:
         STAGED_PACKAGES: ${{ inputs.staged-packages }}
 
-    # Tagged here, not at stage time, so a rejected staged package never leaves
-    # a dangling tag behind (changesets/changesets#2025).
+    # Tag after registry verification so rejected staged packages leave no dangling tags.
+    # Use the GitHub API; git push --tags requires extra workflow permissions for this commit.
     - name: Tag released versions
       shell: bash
-      run: |
-        pnpm exec changeset git-tag
-        git push --tags
+      run: node ${{ github.action_path }}/pushTags.mjs
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
 
     - name: Create GitHub Releases
       shell: bash
