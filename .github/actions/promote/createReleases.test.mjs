@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { extractVersionNotes } from './createReleases.mjs'
+import { extractVersionNotes, releaseArgs } from './createReleases.mjs'
 
 const changelog = `# Changelog
 
@@ -49,5 +49,18 @@ describe('extractVersionNotes', () => {
   it('does not match a longer prerelease version sharing the same numeric prefix', () => {
     const withPrerelease = `# Changelog\n\n## v5.0.0-rc.1 — Jul 3, 2026\n\n### @kubb/ast\n\n#### Features\n\n- Something.\n`
     expect(extractVersionNotes({ changelog: withPrerelease, version: '5.0.0' })).toBeNull()
+  })
+})
+
+describe('releaseArgs', () => {
+  const release = (version) => releaseArgs({ tag: `kubb@${version}`, title: `v${version}`, notes: 'Notes', version })
+
+  it('marks a prerelease version, so GitHub keeps the stable release as latest', () => {
+    expect(release('6.0.0-beta.0')).toStrictEqual(['release', 'create', 'kubb@6.0.0-beta.0', '--title', 'v6.0.0-beta.0', '--notes', 'Notes', '--prerelease'])
+  })
+
+  it('does not mark a stable version', () => {
+    expect(release('6.0.0')).not.toContain('--prerelease')
+    expect(release('6.0.0+build-1')).not.toContain('--prerelease')
   })
 })
