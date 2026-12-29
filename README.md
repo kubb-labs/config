@@ -123,7 +123,7 @@ Known pnpm constraint: `pnpm stage publish` cannot complete the exchange on pnpm
 
 ### `.github/actions/promote`
 
-A composite action that verifies staged package versions are live on npm, tags the release, creates GitHub Releases, and comments `Released in …` on every PR in the release and every issue those PRs close, using bundled `verifyRegistry.mjs`, `createReleases.mjs` and `commentOnIssues.mjs`. Runs after a maintainer approves the staged versions on npm and the environment review for the job calling this action.
+A composite action that verifies staged package versions are live on npm, tags the release, creates GitHub Releases (a version such as `6.0.0-beta.0` as a prerelease), and comments `Released in …` on every PR in the release and every issue those PRs close, using bundled `verifyRegistry.mjs`, `createReleases.mjs` and `commentOnIssues.mjs`. Runs after a maintainer approves the staged versions on npm and the environment review for the job calling this action.
 
 #### Inputs
 
