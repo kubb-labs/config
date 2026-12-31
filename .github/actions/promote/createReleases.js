@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 
 // Combined mode reads the root CHANGELOG.md that kubb's internals/changelog
-// hook writes (same heading format as its format.mjs). Per-package mode reads
+// hook writes (same heading format as its format.js). Per-package mode reads
 // each package's own CHANGELOG.md, whose headings have no `v` prefix.
 export function extractVersionNotes({ changelog, version }) {
   const escaped = version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -80,7 +80,7 @@ function createCombinedRelease({ staged, changelog, repo }) {
   createRelease({ tag: `${flagship.name}@${flagship.version}`, title: `v${flagship.version}`, notes, version: flagship.version })
 }
 
-// verifyRegistry.mjs runs first in the same action and fails on an empty
+// verifyRegistry.js runs first in the same action and fails on an empty
 // STAGED_PACKAGES, so this always gets at least one package.
 function main() {
   const staged = JSON.parse(process.env.STAGED_PACKAGES)

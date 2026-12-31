@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildComment, collectReleases, previousTag } from './commentOnIssues.mjs'
+import { buildComment, collectReleases, previousTag } from './commentOnIssues.js'
 
 describe('collectReleases', () => {
   it('walks only the flagship tag in combined mode', () => {

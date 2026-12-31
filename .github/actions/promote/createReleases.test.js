@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { extractVersionNotes, releaseArgs } from './createReleases.mjs'
+import { extractVersionNotes, releaseArgs } from './createReleases.js'
 
 const changelog = `# Changelog
 

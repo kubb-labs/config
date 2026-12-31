@@ -1,6 +1,6 @@
 import { delimiter } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { findOidcSkip, parseStaged, pathWithoutSafeChain } from './release.mjs'
+import { findOidcSkip, parseStaged, pathWithoutSafeChain } from './release.js'
 
 describe('pathWithoutSafeChain', () => {
   it('drops the safe-chain shims directory from PATH', () => {

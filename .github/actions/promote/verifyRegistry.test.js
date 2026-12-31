@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { verifyPackage } from './verifyRegistry.mjs'
+import { verifyPackage } from './verifyRegistry.js'
 
 const pkg = { name: '@kubb/core', version: '5.0.0-beta.81' }
 
