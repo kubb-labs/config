@@ -63,7 +63,7 @@ jobs:
 
 ### `.github/actions/release`
 
-A composite action that wraps `changesets/action` to version and stage-publish a changesets release, using a bundled `release.mjs`. `createGithubReleases` stays off, since a staged version isn't public until `.github/actions/promote` confirms npm approval.
+A composite action that wraps `changesets/action` to version and stage-publish a changesets release, using a bundled `release.js`. `createGithubReleases` stays off, since a staged version isn't public until `.github/actions/promote` confirms npm approval.
 
 #### Inputs
 
@@ -76,8 +76,8 @@ A composite action that wraps `changesets/action` to version and stage-publish a
 
 | Output | Description |
 |--------|-------------|
-| `staged` | `true` if `release.mjs` staged at least one package |
-| `staged_packages` | JSON array of `{name, version}` staged by `release.mjs` |
+| `staged` | `true` if `release.js` staged at least one package |
+| `staged_packages` | JSON array of `{name, version}` staged by `release.js` |
 
 #### Usage
 
@@ -109,12 +109,12 @@ jobs:
 
 #### Trusted publishing
 
-There is no `NPM_TOKEN`. `release.mjs` publishes through npm trusted publishing, so the job needs
+There is no `NPM_TOKEN`. `release.js` publishes through npm trusted publishing, so the job needs
 `permissions: id-token: write` and every package needs a trusted publisher on npm pointing at this
 repository and workflow.
 
 When the token exchange fails, pnpm only warns (`Skipped OIDC: …`) and retries the publish
-anonymously, which npm rejects with a 401. `release.mjs` stops on that warning and prints the real
+anonymously, which npm rejects with a 401. `release.js` stops on that warning and prints the real
 reason, so read the `Skipped OIDC` line rather than the 401 under it.
 
 Known pnpm constraint: `pnpm stage publish` cannot complete the exchange on pnpm 12.4.0 or 12.4.1
@@ -123,7 +123,7 @@ Known pnpm constraint: `pnpm stage publish` cannot complete the exchange on pnpm
 
 ### `.github/actions/promote`
 
-A composite action that verifies staged package versions are live on npm, tags the release, creates GitHub Releases (a version such as `6.0.0-beta.0` as a prerelease), and comments `Released in …` on every PR in the release and every issue those PRs close, using bundled `verifyRegistry.mjs`, `createReleases.mjs` and `commentOnIssues.mjs`. Runs after a maintainer approves the staged versions on npm and the environment review for the job calling this action.
+A composite action that verifies staged package versions are live on npm, tags the release, creates GitHub Releases (a version such as `6.0.0-beta.0` as a prerelease), and comments `Released in …` on every PR in the release and every issue those PRs close, using bundled `verifyRegistry.js`, `createReleases.js` and `commentOnIssues.js`. Runs after a maintainer approves the staged versions on npm and the environment review for the job calling this action.
 
 #### Inputs
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process'
 
-// Combined mode has one release for the whole version (see createReleases.mjs),
+// Combined mode has one release for the whole version (see createReleases.js),
 // so only the flagship tag's commit range is walked.
 export function collectReleases({ staged, releaseMode }) {
   if (releaseMode === 'combined') {

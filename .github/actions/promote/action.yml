@@ -26,7 +26,7 @@ runs:
     - name: Verify staged versions are live on npm
       id: verify
       shell: bash
-      run: node ${{ github.action_path }}/verifyRegistry.mjs
+      run: node ${{ github.action_path }}/verifyRegistry.js
       env:
         STAGED_PACKAGES: ${{ inputs.staged-packages }}
 
@@ -34,13 +34,13 @@ runs:
     # Use the GitHub API; git push --tags requires extra workflow permissions for this commit.
     - name: Tag released versions
       shell: bash
-      run: node ${{ github.action_path }}/pushTags.mjs
+      run: node ${{ github.action_path }}/pushTags.js
       env:
         GH_TOKEN: ${{ inputs.github-token }}
 
     - name: Create GitHub Releases
       shell: bash
-      run: node ${{ github.action_path }}/createReleases.mjs
+      run: node ${{ github.action_path }}/createReleases.js
       env:
         STAGED_PACKAGES: ${{ inputs.staged-packages }}
         GH_TOKEN: ${{ inputs.github-token }}
@@ -48,7 +48,7 @@ runs:
 
     - name: Comment on released issues and PRs
       shell: bash
-      run: node ${{ github.action_path }}/commentOnIssues.mjs
+      run: node ${{ github.action_path }}/commentOnIssues.js
       env:
         STAGED_PACKAGES: ${{ inputs.staged-packages }}
         GH_TOKEN: ${{ inputs.github-token }}
