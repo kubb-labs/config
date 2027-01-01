@@ -16,20 +16,17 @@ A composite action that sets up the standard Kubb development environment:
 
 - [step-security/harden-runner](https://github.com/step-security/harden-runner) egress monitoring
 - [pnpm](https://pnpm.io/) package manager
-- [Bun](https://bun.sh/) runtime
 - [Node.js](https://nodejs.org/)
 - [safe-chain](https://github.com/AikidoSec/safe-chain) supply-chain protection (blocks known-malicious packages, enforces a 48h minimum package age)
 - Git user configuration
-- pnpm store cache
-- [Turbo](https://turbo.build/) remote cache
+- pnpm store cache and [Turbo](https://turbo.build/) remote cache, both off with `cache: 'false'`
 
 #### Inputs
 
 | Input | Description | Default |
 |-------|-------------|---------|
 | `node-version` | Node.js version to use (e.g., `22`, `24`, or `22.x`) | `22.23.4` |
-| `cache` | Set to `false` to skip the Turbo cache | `turbo` |
-| `force-install` | Re-fetch dependencies with `pnpm install --frozen-lockfile --force` instead of `--prefer-offline` | `false` |
+| `cache` | Set to `false` to restore and save no cache at all, neither the pnpm store nor Turbo | `turbo` |
 
 #### Usage
 
@@ -69,7 +66,7 @@ A composite action that wraps `changesets/action` to version and stage-publish a
 
 | Input | Description | Default |
 |-------|-------------|---------|
-| `github-token` | Token for `changesets/action` (needs `contents: write`, `pull-requests: write`, `issues: write`) | (required) |
+| `github-token` | Token for `changesets/action` (needs `contents: write`, `pull-requests: write`) | (required) |
 | `version-script` | Command that bumps package versions, to run extra steps after `changeset version` | `pnpm exec changeset version` |
 
 #### Outputs
@@ -82,6 +79,8 @@ A composite action that wraps `changesets/action` to version and stage-publish a
 #### Usage
 
 ```yaml
+cache-mode: none
+
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -89,7 +88,6 @@ jobs:
       contents: write
       id-token: write
       pull-requests: write
-      issues: write
     outputs:
       staged: ${{ steps.release.outputs.staged }}
       staged_packages: ${{ steps.release.outputs.staged_packages }}
@@ -99,6 +97,8 @@ jobs:
           fetch-depth: 0
 
       - uses: kubb-labs/config/.github/setup@main
+        with:
+          cache: 'false'
 
       - name: Release
         id: release
@@ -161,6 +161,8 @@ jobs:
           fetch-depth: 0
 
       - uses: kubb-labs/config/.github/setup@main
+        with:
+          cache: 'false'
 
       - name: Promote
         id: promote
@@ -170,6 +172,19 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           release-mode: combined
 ```
+
+## Workflow rules
+
+Every kubb-labs workflow follows these rules. The pull request checks of each repository run [zizmor](https://docs.zizmor.sh), which fails on a breach of the ones marked with a star.
+
+- Start with `permissions: {}`, and give each job only the scopes it uses.\*
+- Pin every action to a full commit SHA, with the version in a comment.\*
+- Pass untrusted input, such as an issue body or a branch name, to a script through `env`, never inside `run`.\*
+- Set `persist-credentials: false` on checkout, unless the job pushes with git.\*
+- Do not use `pull_request_target`, `workflow_run`, or `issue_comment`.\* They run with the secrets of this repository on input from a fork.
+- Set `cache-mode: none` in every workflow that publishes, and in every other one that runs on `main` with a write token. A cache is not signed, so a poisoned pnpm store would run inside the release.
+- Keep secrets, `.env` files, and tokens out of every cached path. Anyone who can open a pull request can read the caches of `main`, also from a fork.
+- Guard a workflow that runs on `schedule` or `push` with `github.repository_owner == 'kubb-labs'` when it needs a secret, so it does not run in a fork.
 
 ## License
 

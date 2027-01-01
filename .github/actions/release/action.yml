@@ -3,7 +3,7 @@ description: 'Stages a changesets release (version + stage-publish) and reports 
 
 inputs:
   github-token:
-    description: 'Token for changesets/action (needs contents:write, pull-requests:write, issues:write).'
+    description: 'Token for changesets/action (needs contents:write, pull-requests:write).'
     required: true
   version-script:
     description: 'Command that bumps package versions. Override to run extra steps (e.g. syncing a generated file) right after `changeset version`.'

@@ -7,13 +7,9 @@ inputs:
     required: false
     default: '22.23.4'
   cache:
-    description: 'Set to "false" to skip the Turbo cache.'
+    description: 'Set to "false" to restore and save no cache at all: no pnpm store and no Turbo cache. Use it in every job that publishes or holds a write token.'
     required: false
     default: 'turbo'
-  force-install:
-    description: 'Re-fetch dependencies with `pnpm install --frozen-lockfile --force` instead of `--prefer-offline`. Defense-in-depth for release jobs so the build does not implicitly trust a pnpm store restored from cache. Lets callers drop a second install step.'
-    required: false
-    default: 'false'
 
 runs:
   using: composite
@@ -29,9 +25,6 @@ runs:
     - name: Setup pnpm
       uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
-    - name: Install bun
-      uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-
     # No registry-url on purpose. It makes setup-node write an .npmrc holding
     # `//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}` and point
     # NPM_CONFIG_USERCONFIG at it. With no token in the environment that line
@@ -42,7 +35,8 @@ runs:
       uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version: ${{ inputs.node-version }}
-        cache: 'pnpm'
+        cache: ${{ inputs.cache != 'false' && 'pnpm' || '' }}
+        package-manager-cache: false
 
     # A failed download or install must not block the job. pnpm's own
     # minimumReleaseAge in pnpm-workspace.yaml still applies without it.
@@ -63,10 +57,9 @@ runs:
         git config --global user.email "stijn@stijnvanhulle.be"
         git config --global user.name "Stijn Van Hulle"
 
-    # The expression yields one of two fixed flags, so input text never reaches the shell.
     - name: Install dependencies
       shell: bash
-      run: pnpm install --frozen-lockfile ${{ inputs.force-install == 'true' && '--force' || '--prefer-offline' }}
+      run: pnpm install --frozen-lockfile --prefer-offline
 
     - name: Setup Turbo cache
       if: ${{ inputs.cache == 'turbo' }}
