@@ -178,7 +178,7 @@ jobs:
 Every kubb-labs workflow follows these rules. The pull request checks of each repository run [zizmor](https://docs.zizmor.sh), which fails on a breach of the ones marked with a star.
 
 - Start with `permissions: {}`, and give each job only the scopes it uses.\*
-- Pin every action to a full commit SHA, with the version in a comment.\*
+- Pin every action to a full commit SHA, with its exact tag in a comment, such as `# v7.0.1`.\* A moving tag, such as `# v7`, fails the check as soon as it moves. This repository has no versions, so a pin of it gets no comment.
 - Pass untrusted input, such as an issue body or a branch name, to a script through `env`, never inside `run`.\*
 - Set `persist-credentials: false` on checkout, unless the job pushes with git.\*
 - Do not use `pull_request_target`, `workflow_run`, or `issue_comment`.\* They run with the secrets of this repository on input from a fork.
